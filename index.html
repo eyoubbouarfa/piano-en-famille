@@ -162,7 +162,7 @@ body:has(#pg.on){overflow:hidden}
 .sc{display:block;text-decoration:none;background:#fbfaf6;color:#1b1b1b;border:1px solid var(--line);border-radius:12px;padding:10px 14px 8px;overflow:hidden}
 .sc:hover,.sc:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:-1px}
 .sc b{display:block;font-size:18px;line-height:1.25}.sc small{font-size:13.5px;color:#5e5a53}
-.sc .inc{height:62px!important;margin-top:4px;overflow:hidden!important;pointer-events:none}
+.scs+h2{margin-top:30px}.scp{margin:2px 0 10px;color:var(--mut,inherit)}.sc .inc[id$="-2"]{height:96px!important}.sc .inc{height:62px;margin-top:4px;overflow:hidden!important;pointer-events:none}
 #rd{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#fbfaf6;color:#1b1b1b}
 #rd.on{display:flex}body:has(#rd.on){overflow:hidden}
 #rdS{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 6px 45vh}
@@ -189,6 +189,7 @@ body:has(#pg.on){overflow:hidden}
 <section class="view" id="partitions"><div class="wrap">
  <div id="scL"></div>
  <p id="scE" role="status"></p>
+ <p id="scV" class="scp"></p>
 </div>
 <div id="rd"><div id="rdS"><h2 id="rdT"></h2><p id="rdI"></p><div id="rdP"></div></div>
  <div id="rdMsg" role="status" hidden></div>
@@ -691,7 +692,9 @@ function Ear(sr,TH=.045,CR=1.15){const NF=8192,WIN={};const win=n=>WIN[n]||(WIN[
 const $=i=>document.getElementById(i),LV=['','Pour commencer','Ensuite','Objectifs : versions originales'];
 let abcP=null,S=null,hands=2,sn=false,scol=false,smet=true,sz=1,sbpm=80,vis=null,evs=[],meas=[],sEnd=0,sFrom=0,sK=1,fit=true,sLT=null,sRaf=0,wake=null,incDone=false;
 const loadAbc=()=>abcP||(abcP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/abcjs@6.7.3/dist/abcjs-basic-min.js';s.onload=()=>ok(window.ABCJS);s.onerror=()=>{abcP=null;s.remove();no()};document.head.append(s)}));
-$('scL').innerHTML=[1,2,3].map(l=>`<h3>${LV[l]}</h3><div class="scs">${SC.filter(p=>p.lv===l).map(p=>`<a class="sc" href="#partition-${p.id}"><b>${p.t}</b><small>${p.by} · ${p.n} mesures</small><small class="tr" id="try-${p.id}"></small><div class="inc" id="inc-${p.id}"></div></a>`).join('')}</div>`).join('');
+/* liste : « Une main » (la mélodie) puis « Deux mains » ; l'adresse garde la main : #partition-<id>-droite | -gauche | -deux */
+const SFX=['droite','gauche','deux'],card=(p,h)=>`<a class="sc" href="#partition-${p.id}-${SFX[h]}"><b>${p.t}</b><small>${p.by} · ${p.n} mesures</small><small class="tr" id="try-${p.id}-${h}"></small><div class="inc" id="inc-${p.id}-${h}"></div></a>`,ONE=SC.filter(p=>p.lv<3);
+$('scL').innerHTML=`<h2>Une main</h2><p class="scp">La mélodie seule, à la main droite : c’est l’air que tu reconnais.</p><div class="scs">${ONE.map(p=>card(p,0)).join('')}</div><h2>Deux mains</h2><p class="scp">Le même air, avec l’accompagnement à la main gauche.</p>`+[1,2,3].map(l=>`<h3>${LV[l]}</h3><div class="scs">${SC.filter(p=>p.lv===l).map(p=>card(p,2)).join('')}</div>`).join('');
 function scoreAbc(p,h,per,from=0,to=p.n){const R=p.rh.split('|'),L=p.lh.split('|'),rep=p.rep||[],vol=p.vol||{};
  let a=`X:1\n%%stretchlast 1\n%%measurenb 0\nM:${p.m}\nL:${p.l||'1/4'}\n`+(h===2?'%%score {R L}\n':'')+(h!==1?'V:R clef=treble\n':'')+(h!==0?'V:L clef=bass\n':'')+`K:${p.k||'C'}\n`;
  const line=(B,i)=>{let s='';for(let j=i;j<Math.min(i+per,to);j++){const st=rep.some(r=>r[0]===j),en=rep.some(r=>r[1]===j),nx=rep.some(r=>r[0]===j+1);
@@ -726,7 +729,7 @@ function sPlay(sound){const was=sRaf&&sPlay.s===sound;sStop();if(was||!evs.lengt
  if(smet){const st=evs.filter(e=>e.ms).map(e=>e.t);if(!st.length||st[0]>0)st.unshift(0);st.forEach((s,i)=>{const e=i+1<st.length?st[i+1]:sEnd;for(let j=0;s+j*bt<e-1e-6;j++)if(s+j*bt>=o-1e-6)ck.push([(s+j*bt-o)*w,j===0&&!(i===0&&st[1]-s<mn/md-1e-6)])})}
  let q=0,n=i0,a=i0-1,mp=false;sLT=null;
  const f=()=>{const now=c.currentTime-T;while(q<ck.length&&ck[q][0]<now+.25){if(ck[q][0]>now-.1)click(T+ck[q][0],ck[q][1]);q++}
-  if(sound)while(n<evs.length&&(evs[n].t-o)*w<now+.25){evs[n].mp.forEach(m=>tone(m.pitch,Math.max(c.currentTime,T+(evs[n].t-o)*w),Math.max(.12,m.duration*w*.97),.5));n++}
+  if(sound)while(n<evs.length&&(evs[n].t-o)*w<now+.25){evs[n].mp.forEach(m=>tone(m.pitch,Math.max(c.currentTime,T+(evs[n].t-o)*w),Math.max(.12,m.duration*w*.97),hands===2&&S.lv<3&&mEv[n]&&mEv[n][1].some(q=>q.n&&q.m===m.pitch)?.17:.55));n++}
   let ch=false;while(a+1<evs.length&&(evs[a+1].t-o)*w<=now){a++;ch=true}
   if(ch){$('rdP').querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));evs[a].el.forEach(e=>e.classList.add('cur'));toLine(evs[a]);mShow(a);mp=false}
   else if(!mp&&a>=i0&&a+1<evs.length&&(evs[a+1].t-o)*w-now<Math.min(.2,(evs[a+1].t-evs[a].t)*w*.4)){mp=true;mShow(a+1,true)}
@@ -737,7 +740,7 @@ const setB=v=>{sbpm=Math.max(30,Math.min(160,v));$('rdV').textContent=sbpm;sStop
 /* ---------- « Je joue » : la page suit le vrai piano (MIDI si le navigateur le permet, sinon micro) ---------- */
 let ear=null,sh={},shDb=null;const say=t=>{$('rdMsg').textContent=t;$('rdMsg').hidden=!t};
 const frName=m=>nameOf(m)+(m%12?'':' '+(m/12-1)),tries=id=>Array.isArray(sh[id])?sh[id].filter(x=>x&&Number.isFinite(x.e)):[];
-const paintTries=()=>SC.forEach(p=>{const l=tries(p.id).slice(-4),e=$('try-'+p.id);if(e)e.textContent=l.length?'Mes essais : '+l.map(x=>x.e).join(' → ')+' erreur'+(l[l.length-1].e>1?'s':''):''});
+const paintTries=()=>SC.forEach(p=>[0,2].forEach(h=>{const l=tries(p.id).filter(x=>(x.h===2)===(h===2)).slice(-4),e=$(`try-${p.id}-${h}`);if(e)e.textContent=l.length?'Mes essais : '+l.map(x=>x.e).join(' → ')+' erreur'+(l[l.length-1].e>1?'s':''):''}));
 (async()=>{try{sh=JSON.parse(localStorage.getItem('partitions')||'{}')||{};paintTries()}catch(e){}try{shDb=window.claude?await window.claude.use('db'):null;if(!shDb)return;const s=await shDb.doc('historique/partitions').get(),d=s.exists?s.data():{};SC.forEach(p=>{if(Array.isArray(d[p.id])){const k=new Set(d[p.id].map(x=>x&&x.k));sh[p.id]=d[p.id].concat(tries(p.id).filter(x=>!k.has(x.k))).slice(-20)}});paintTries()}catch(e){shDb=null}})();
 function lStop(){if(!ear)return;const E=ear;ear=null;cancelAnimationFrame(E.raf);if(E.stream)E.stream.getTracks().forEach(t=>t.stop());if(E.src)E.src.disconnect();if(E.midi)E.midi.inputs.forEach(i=>{i.onmidimessage=null});$('rdL').textContent='Je joue';say('');paintY()}
 function lWant(){const e=evs[ear.st[ear.i]];return[...new Set(e.mp.map(m=>m.pitch))]}
@@ -750,7 +753,7 @@ function lBad(m){mWrong(m);const w=lWant().filter(x=>!ear.got.has(x)&&(x-m)%12==
  if(!(k&&ear.i===0)){ear.bad.add(ear.i);evs[ear.st[ear.i]].el.forEach(x=>x.classList.add('bad'))}
  say(k?`Bon ${nameOf(m)}, mais trop ${k>0?'grave':'aigu'} : va ${n>1?n+' octaves':'une octave'} plus à ${k>0?'droite':'gauche'}`+(w%12?'.':` (do ${w/12-1}${w===60?', au milieu du piano':''}).`):'J’entends '+frName(m)+'. '+hint())}
 function earNote(m){if(!ear||ear.i<0)return;const w=lWant();if(w.includes(m)){ear.got.add(m);if(w.every(x=>ear.got.has(x)))lOk()}else lBad(m)}
-function lEnd(){const E=ear,n=E.bad.size,id=S.id,whole=evs[E.st[E.st.length-1]].t-evs[E.st[0]].t,[bn,bd]=(S.b||'1/4').split('/').map(Number),b=Math.round(whole/(bn/bd)*60000/(E.t1-E.t0)),old=tries(id).slice(-3).map(x=>x.e),ms=[...new Set([...E.bad].map(i=>evs[E.st[i]].mn+1))];
+function lEnd(){const E=ear,n=E.bad.size,id=S.id,whole=evs[E.st[E.st.length-1]].t-evs[E.st[0]].t,[bn,bd]=(S.b||'1/4').split('/').map(Number),b=Math.round(whole/(bn/bd)*60000/(E.t1-E.t0)),old=tries(id).filter(x=>x.h===hands).slice(-3).map(x=>x.e),ms=[...new Set([...E.bad].map(i=>evs[E.st[i]].mn+1))];
  let txt='Terminé : '+(n?n+(n>1?' erreurs':' erreur')+(ms.length?', mesure'+(ms.length>1?'s ':' ')+ms.slice(0,6).join(', '):''):'aucune erreur')+' · vitesse '+b;
  if(!E.jump){const d=new Date();sh[id]=tries(id).concat({k:Date.now(),d:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),e:n,b,h:hands}).slice(-20);if(old.length)txt+=' · avant : '+old.join(' → ');
   try{localStorage.setItem('partitions',JSON.stringify(sh))}catch(e){}if(shDb)shDb.doc('historique/partitions').set({...sh}).catch(()=>{});paintTries()}
@@ -770,13 +773,13 @@ async function listen(){if(ear){sStop();return}sStop();if(!evs.length)return;if(
   catch(e){if(ear===me){sStop();say(e&&e.name==='NotFoundError'?'Aucun micro trouvé sur cet appareil.':'Le micro est bloqué ici. Ouvre cette page dans Chrome (pas dans l’appli Claude), puis accepte le micro.')}return}}
  try{navigator.wakeLock.request('screen').then(w=>{if(ear===me)wake=w;else w.release()},()=>{})}catch(e){}
  paintY();say((me.midi||me.bl?'Piano relié. ':'J’écoute au micro. ')+'À toi, '+['main droite','main gauche','les deux mains ensemble'][hands]+' : joue la note verte.');lGo(Math.max(0,me.st.findIndex(k=>k>=sFrom)))}
-function openScore(p,tab){if(tab)loadAbc().then(A=>{if(!incDone){incDone=true;SC.forEach(x=>A.renderAbc('inc-'+x.id,scoreAbc(x,0,x.l?2:3,0,x.l?2:3),{staffwidth:x.l?560:400,scale:.62,paddingtop:0,paddingbottom:0,paddingleft:0}))}if(p&&S===p)drawScore()},()=>{$('scE').textContent='Les partitions n’ont pas pu se charger. Vérifie la connexion, puis rouvre cet onglet.';if(p)location.hash='partitions'});
+function openScore(p,tab,h){if(p&&h>=0&&h!==hands){sStop();hands=h;paintH();try{localStorage.setItem('mains',h)}catch(e){}}if(tab)loadAbc().then(A=>{if(!incDone){incDone=true;SC.forEach(x=>[0,2].forEach(h=>{if($(`inc-${x.id}-${h}`))A.renderAbc(`inc-${x.id}-${h}`,scoreAbc(x,h,x.l?2:3,0,x.l?2:3),{staffwidth:x.l?560:h?440:400,scale:h?.55:.62,paddingtop:0,paddingbottom:0,paddingleft:0})}))}if(p&&S===p)drawScore()},()=>{$('scE').textContent='Les partitions n’ont pas pu se charger. Vérifie la connexion, puis rouvre cet onglet.';if(p)location.hash='partitions'});
  if(S&&S!==p)sStop();S=p;$('rd').classList.toggle('on',!!p);if(!p){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}stopAll();$('rdT').textContent=p.t;$('rdI').textContent=p.by;$('rdP').textContent='';setB(p.bpm)}
 try{const v=localStorage.getItem('mains');if(/^[012]$/.test(v||''))hands=+v}catch(e){}
 const paintH=()=>{$('rdH').textContent=['Main droite','Main gauche','Deux mains'][hands]};paintH();
 $('rdX').addEventListener('click',()=>{location.hash='partitions'});
 $('rdL').addEventListener('click',listen);$('rdY').addEventListener('click',async()=>{if(blOn||blBusy)return;const l=!!ear;if(l)sStop();if(await blLink()){micOk=false;if(S&&!ear)listen()}else if(S)askLink('Le piano n’est pas relié. Vérifie qu’il est allumé, puis réessaie.')});$('rdF').addEventListener('click',()=>sPlay(false));$('rdE').addEventListener('click',()=>sPlay(true));
-$('rdH').addEventListener('click',()=>{hands=(hands+1)%3;paintH();try{localStorage.setItem('mains',hands)}catch(e){}drawScore()});
+$('rdH').addEventListener('click',()=>{hands=(hands+1)%3;paintH();try{localStorage.setItem('mains',hands)}catch(e){}history.replaceState(null,'',`#partition-${S.id}-${SFX[hands]}`);drawScore()});
 $('rdM').addEventListener('click',()=>setB(sbpm-4));$('rdQ').addEventListener('click',()=>setB(sbpm+4));
 $('rdC').addEventListener('click',()=>{smet=!smet;$('rdC').classList.toggle('on',smet);sStop()});
 $('rdN').addEventListener('click',()=>{sn=!sn;$('rdN').classList.toggle('on',sn);drawScore()});
@@ -807,7 +810,7 @@ function mHand(i,h){const s=h?-1:1,p={},fits=(f,x)=>{for(const g in p){const d=(
  return{x,y:x.map((v,f)=>held.some(q=>q.f===f+1&&isBk(q.m))?1.25:[2.3,2.05,1.95,2.02,2.18][f]),dn:x.map((v,f)=>{const q=held.find(q=>q.f===f+1);return q?q.n?2:1:0})}}
 /* hauteur réservée : compacte, le clavier garde la largeur de l'écran */
 function mSize(){const b=$('rdD');b.hidden=!mOn;$('rdO').classList.toggle('on',mOn);const H=mOn?Math.round(Math.max(92,Math.min(168,innerHeight*.24,innerWidth/3.2))):0;b.style.height=H+'px';$('rd').style.setProperty('--mh',H+'px')}
-function mDraw(){mG=null;cancelAnimationFrame(mRaf);mBad=null;if(!mOn||!evs.length)return;mBuild();const b=$('rdD'),W=b.clientWidth,H=b.clientHeight,all=mEv.flat(2).map(q=>wx(q.m));if(!all.length)return;
+function mDraw(){mG=null;cancelAnimationFrame(mRaf);mBad=null;if(!evs.length)return;mBuild();/* sert aussi au volume de la main gauche */if(!mOn)return;const b=$('rdD'),W=b.clientWidth,H=b.clientHeight,all=mEv.flat(2).map(q=>wx(q.m));if(!all.length)return;
  let lo=Math.floor(Math.min(...all))-1,hi=Math.ceil(Math.max(...all))+1;const need=hi-lo,cnt=Math.max(need,Math.min(52,Math.round(W/(H/3.9))));lo-=Math.floor((cnt-need)/2);lo=Math.max(12,Math.min(lo,64-cnt));/* la 0 = blanche 12, do 8 = blanche 63 */
  const u=W/cnt,KH=Math.min(H*.72,u*4.2),v=KH/2.7;let s='',bk='';
  for(let m=21;m<=108;m++){const x=(wx(m)-lo)*u;if(x<0||x>W)continue;if(isBk(m))bk+=`<rect data-m="${m}" class="bk" x="${x-u*.3}" y="0" width="${u*.6}" height="${v*1.6}" rx="2"/>`;else{s+=`<rect data-m="${m}" class="wk" x="${x-u/2+.5}" y="0" width="${u-1}" height="${KH}" rx="3"/>`;if(m%12===0)bk+=`<text class="kn" x="${x-u*.16}" y="${Math.min(15,u*.6)}" font-size="${Math.min(12,u*.42)}">${u>24?'do '+(m/12-1):m/12-1}</text>`}}
@@ -849,13 +852,17 @@ async function blLost(){if(!blOn)return;blOn=false;const l=S&&!sRaf;if(ear&&ear.
 blLab();if(blOk){$('blB').addEventListener('click',()=>{if(blOn){blOff=true;blDev.gatt.disconnect()}else blLink()});
  /* après un rechargement : seulement si Chrome garde l'autorisation (getDevices), sinon il faut un appui */
  if(navigator.bluetooth.getDevices)navigator.bluetooth.getDevices().then(l=>{if(l[0]&&!blDev){blUse(l[0]);blTry(3)}}).catch(()=>{})}
+/* toujours la dernière version sur l'adresse GitHub : on lit version.txt sans cache ; jamais pendant qu'on joue ou que le piano est relié */
+const VER='20261230-1728';$('scV').textContent=`Version du ${VER.slice(6,8)}/${VER.slice(4,6)} à ${VER.slice(9,11)} h ${VER.slice(11)}`;
+if(window.top===window&&/\.github\.io$|^localhost$/.test(location.hostname)){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^\d{8}-\d{4}$/.test(t)||t<=VER||ear||sRaf||blOn||blBusy||new URLSearchParams(location.search).get('v')===t)return;location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{});
+ chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 
 /* ---------- tabs ---------- */
 const VIEWS=['jouer','partitions','lecon-1','lecon-2','lecon-3','lecon-4','lecon-6','vocabulaire'];
-function route(){const h=location.hash.slice(1),sc=h.startsWith('partition-')&&SC.find(p=>'partition-'+p.id===h);const v=sc?'partitions':VIEWS.includes(h)?h:'jouer';if(v!=='jouer'){stopAll();if(page)setPage(false)}
+function route(){const h=location.hash.slice(1),sx=h.match(/^partition-([a-z]+)(?:-(droite|gauche|deux))?$/),sc=sx&&SC.find(p=>p.id===sx[1]);const v=sc?'partitions':VIEWS.includes(h)?h:'jouer';if(v!=='jouer'){stopAll();if(page)setPage(false)}
  VIEWS.forEach(id=>document.getElementById(id).classList.toggle('on',id===v));
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
- openScore(v==='partitions'?sc||null:null,v==='partitions');
+ openScore(v==='partitions'?sc||null:null,v==='partitions',sx&&sx[2]?SFX.indexOf(sx[2]):-1);
  if(v==='jouer')requestAnimationFrame(()=>{sizeRoll();drawRoll(-1)});window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 paintTints();choose('lune');route();
