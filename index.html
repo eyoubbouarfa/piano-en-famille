@@ -747,7 +747,7 @@ function lWant(){const e=evs[ear.st[ear.i]];return[...new Set(e.mp.map(m=>m.pitc
 function lGo(i){if(i<0||i>=ear.st.length)return;const pv=ear.i>=0&&ear.i<ear.st.length?lWant():[];if(i!==ear.i+1&&i!==0)ear.jump=true;ear.i=i;ear.got=new Set();ear.at=performance.now();const w=lWant();if(ear.E)ear.E.reset(w,pv);
  $('rdP').querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));const e=evs[ear.st[i]];e.el.forEach(x=>x.classList.add('cur'));toLine(e);mShow(ear.st[i])}
 function lOk(){const t=performance.now();if(ear.i===0)ear.t0=t;ear.t1=t;ear.last=lWant();say('');if(ear.i+1<ear.st.length){lGo(ear.i+1);return}lEnd()}
-const hint=()=>'J’attends : '+lWant().sort((a,b)=>a-b).map(frName).join(' et ');
+const hint=()=>'J’attends '+(ear.got.size?'encore ':'')+': '+lWant().filter(m=>!ear.got.has(m)).sort((a,b)=>a-b).map(frName).join(' et ');
 /* même nom mais autre octave : on dit de quel côté aller ; sur la 1re note, c'est la main qui se place, donc pas une erreur */
 function lBad(m){mWrong(m);const w=lWant().filter(x=>!ear.got.has(x)&&(x-m)%12===0).sort((a,b)=>Math.abs(a-m)-Math.abs(b-m))[0],k=w===undefined?0:(w-m)/12,n=Math.abs(k);
  if(!(k&&ear.i===0)){ear.bad.add(ear.i);evs[ear.st[ear.i]].el.forEach(x=>x.classList.add('bad'))}
@@ -755,7 +755,7 @@ function lBad(m){mWrong(m);const w=lWant().filter(x=>!ear.got.has(x)&&(x-m)%12==
 function earNote(m){if(!ear||ear.i<0)return;const w=lWant();if(w.includes(m)){ear.got.add(m);if(w.every(x=>ear.got.has(x)))lOk()}else lBad(m)}
 function lEnd(){const E=ear,n=E.bad.size,id=S.id,whole=evs[E.st[E.st.length-1]].t-evs[E.st[0]].t,[bn,bd]=(S.b||'1/4').split('/').map(Number),b=Math.round(whole/(bn/bd)*60000/(E.t1-E.t0)),old=tries(id).filter(x=>x.h===hands).slice(-3).map(x=>x.e),ms=[...new Set([...E.bad].map(i=>evs[E.st[i]].mn+1))];
  let txt='Terminé : '+(n?n+(n>1?' erreurs':' erreur')+(ms.length?', mesure'+(ms.length>1?'s ':' ')+ms.slice(0,6).join(', '):''):'aucune erreur')+' · vitesse '+b;
- if(!E.jump){const d=new Date();sh[id]=tries(id).concat({k:Date.now(),d:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),e:n,b,h:hands}).slice(-20);if(old.length)txt+=' · avant : '+old.join(' → ');
+ if(!E.jump){const d=new Date();try{const o=JSON.parse(localStorage.getItem('partitions')||'{}')||{};SC.forEach(p=>{if(Array.isArray(o[p.id])){const k=new Set(tries(p.id).map(x=>x.k));sh[p.id]=tries(p.id).concat(o[p.id].filter(x=>x&&!k.has(x.k))).sort((a,b)=>a.k-b.k)}})}catch(e){}/* essais faits dans un autre onglet */sh[id]=tries(id).concat({k:Date.now(),d:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),e:n,b,h:hands}).slice(-20);if(old.length)txt+=' · avant : '+old.join(' → ');
   try{localStorage.setItem('partitions',JSON.stringify(sh))}catch(e){}if(shDb)shDb.doc('historique/partitions').set({...sh}).catch(()=>{});paintTries()}
  const bad=[...E.bad].map(i=>evs[E.st[i]].el).flat();sStop();bad.forEach(x=>x.classList.add('bad'));say(txt)}
 /* par où la page écoute : Bluetooth ou micro, toujours affiché à côté de « Je joue » */
@@ -834,13 +834,19 @@ const BLS='03b80e5a-ede8-4b33-a751-6ce34ec4c700',BLC='7772e5db-3868-4112-a1a9-f2
 function bleMidi(d,f){let i=1,st=0;while(i<d.length){if(d[i]&0x80){i++;if(i<d.length&&d[i]&0x80){const s=d[i++];if(s>=0xF8)continue;if(s>=0xF0){st=0;while(i<d.length&&!(d[i]&0x80))i++;continue}st=s}}
  if(!st){i++;continue}const n=(st&0xE0)===0xC0?1:2;if(i+n>d.length)return;if(d[i]&0x80)continue;f(st,d[i],n>1?d[i+1]:0);i+=n}}
 /* une note du vrai piano : va à la partition si elle attend, sinon à l'onglet Jouer (sans son, le piano en fait déjà) */
+const blHeld=new Map();
 function pianoMsg(st,m,v){const c=st&0xF0,on=c===0x90&&v>0;if(!on&&c!==0x80&&c!==0x90)return;
+ /* deux onglets ouverts : seul celui qu'on regarde suit le piano */
+ if(document.hidden){blHeld.clear();return}
+ /* même touche reçue deux fois d'un coup, sans relâchement : un seul appui */
+ const now=performance.now(),dup=on&&now-(blHeld.get(m)??-1e9)<40;if(on)blHeld.set(m,now);else blHeld.delete(m);if(dup)return;
  if(ear){if(on)earNote(m);return}
  if(KEY[m]&&!S&&document.getElementById('jouer').classList.contains('on')){quiet=true;try{sendKey(on?'pointerdown':'pointerup',m)}finally{quiet=false}}}
 const blOk=!!(window.top===window&&window.isSecureContext&&navigator.bluetooth);
 const blLab=()=>{const bb=$('blB');bb.hidden=!blOk;bb.textContent=blOn?'Piano relié':blBusy?'Connexion…':'Relier le piano';bb.classList.toggle('on',blOn);paintY()};
 const blVal=e=>{const v=e.target.value;bleMidi(new Uint8Array(v.buffer,v.byteOffset,v.byteLength),pianoMsg)};
-const blOpen=async()=>{const g=await blDev.gatt.connect(),s=await g.getPrimaryService(BLS),c=await s.getCharacteristic(BLC);c.removeEventListener('characteristicvaluechanged',blVal);c.addEventListener('characteristicvaluechanged',blVal);await c.startNotifications();blOn=true};
+let blCh=null;
+const blOpen=async()=>{if(blCh){blCh.removeEventListener('characteristicvaluechanged',blVal);blCh=null}const g=await blDev.gatt.connect(),s=await g.getPrimaryService(BLS),c=await s.getCharacteristic(BLC);blCh=c;c.addEventListener('characteristicvaluechanged',blVal);await c.startNotifications();blOn=true};
 const blWait=t=>new Promise(r=>setTimeout(r,t));
 const blUse=d=>{blDev=d;d.addEventListener('gattserverdisconnected',blLost)};
 /* essaie n fois ; vrai si le piano est relié */
@@ -853,7 +859,7 @@ blLab();if(blOk){$('blB').addEventListener('click',()=>{if(blOn){blOff=true;blDe
  /* après un rechargement : seulement si Chrome garde l'autorisation (getDevices), sinon il faut un appui */
  if(navigator.bluetooth.getDevices)navigator.bluetooth.getDevices().then(l=>{if(l[0]&&!blDev){blUse(l[0]);blTry(3)}}).catch(()=>{})}
 /* toujours la dernière version sur l'adresse GitHub : on lit version.txt sans cache ; jamais pendant qu'on joue ou que le piano est relié */
-const VER='20261230-1728';$('scV').textContent=`Version du ${VER.slice(6,8)}/${VER.slice(4,6)} à ${VER.slice(9,11)} h ${VER.slice(11)}`;
+const VER='20261230-1738';$('scV').textContent=`Version du ${VER.slice(6,8)}/${VER.slice(4,6)} à ${VER.slice(9,11)} h ${VER.slice(11)}`;
 if(window.top===window&&/\.github\.io$|^localhost$/.test(location.hostname)){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^\d{8}-\d{4}$/.test(t)||t<=VER||ear||sRaf||blOn||blBusy||new URLSearchParams(location.search).get('v')===t)return;location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{});
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 
