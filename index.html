@@ -727,7 +727,7 @@ function toLine(e){if(e.top===sLT||$("rdS").classList.contains("fit"))return;sLT
 const setB=v=>{sbpm=Math.max(30,Math.min(160,v));$('rdV').textContent=sbpm;sStop()};
 /* ---------- « Je joue » : la page suit le vrai piano (MIDI si le navigateur le permet, sinon micro) ---------- */
 let ear=null,sh={},shDb=null;const say=t=>{$('rdMsg').textContent=t;$('rdMsg').hidden=!t};
-const frName=m=>nameOf(m),tries=id=>Array.isArray(sh[id])?sh[id].filter(x=>x&&Number.isFinite(x.e)):[];
+const frName=m=>nameOf(m)+(m%12?'':' '+(m/12-1)),tries=id=>Array.isArray(sh[id])?sh[id].filter(x=>x&&Number.isFinite(x.e)):[];
 const paintTries=()=>SC.forEach(p=>{const l=tries(p.id).slice(-4),e=$('try-'+p.id);if(e)e.textContent=l.length?'Mes essais : '+l.map(x=>x.e).join(' → ')+' erreur'+(l[l.length-1].e>1?'s':''):''});
 (async()=>{try{sh=JSON.parse(localStorage.getItem('partitions')||'{}')||{};paintTries()}catch(e){}try{shDb=window.claude?await window.claude.use('db'):null;if(!shDb)return;const s=await shDb.doc('historique/partitions').get(),d=s.exists?s.data():{};SC.forEach(p=>{if(Array.isArray(d[p.id])){const k=new Set(d[p.id].map(x=>x&&x.k));sh[p.id]=d[p.id].concat(tries(p.id).filter(x=>!k.has(x.k))).slice(-20)}});paintTries()}catch(e){shDb=null}})();
 function lStop(){if(!ear)return;const E=ear;ear=null;cancelAnimationFrame(E.raf);if(E.stream)E.stream.getTracks().forEach(t=>t.stop());if(E.src)E.src.disconnect();if(E.midi)E.midi.inputs.forEach(i=>{i.onmidimessage=null});$('rdL').textContent='Je joue';say('')}
@@ -736,7 +736,10 @@ function lGo(i){if(i<0||i>=ear.st.length)return;const pv=ear.i>=0&&ear.i<ear.st.
  $('rdP').querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));const e=evs[ear.st[i]];e.el.forEach(x=>x.classList.add('cur'));toLine(e)}
 function lOk(){const t=performance.now();if(ear.i===0)ear.t0=t;ear.t1=t;ear.last=lWant();say('');if(ear.i+1<ear.st.length){lGo(ear.i+1);return}lEnd()}
 const hint=()=>'J’attends : '+lWant().sort((a,b)=>a-b).map(frName).join(' et ');
-function lBad(m){if(!ear.bad.has(ear.i))ear.bad.add(ear.i);evs[ear.st[ear.i]].el.forEach(x=>x.classList.add('bad'));say('J’entends '+frName(m)+'. '+hint())}
+/* même nom mais autre octave : on dit de quel côté aller ; sur la 1re note, c'est la main qui se place, donc pas une erreur */
+function lBad(m){const w=lWant().filter(x=>!ear.got.has(x)&&(x-m)%12===0).sort((a,b)=>Math.abs(a-m)-Math.abs(b-m))[0],k=w===undefined?0:(w-m)/12,n=Math.abs(k);
+ if(!(k&&ear.i===0)){ear.bad.add(ear.i);evs[ear.st[ear.i]].el.forEach(x=>x.classList.add('bad'))}
+ say(k?`Bon ${nameOf(m)}, mais trop ${k>0?'grave':'aigu'} : va ${n>1?n+' octaves':'une octave'} plus à ${k>0?'droite':'gauche'}`+(w%12?'.':` (do ${w/12-1}${w===60?', au milieu du piano':''}).`):'J’entends '+frName(m)+'. '+hint())}
 function earNote(m){if(!ear||ear.i<0)return;const w=lWant();if(w.includes(m)){ear.got.add(m);if(w.every(x=>ear.got.has(x)))lOk()}else lBad(m)}
 function lEnd(){const E=ear,n=E.bad.size,id=S.id,whole=evs[E.st[E.st.length-1]].t-evs[E.st[0]].t,[bn,bd]=(S.b||'1/4').split('/').map(Number),b=Math.round(whole/(bn/bd)*60000/(E.t1-E.t0)),old=tries(id).slice(-3).map(x=>x.e),ms=[...new Set([...E.bad].map(i=>evs[E.st[i]].mn+1))];
  let txt='Terminé : '+(n?n+(n>1?' erreurs':' erreur')+(ms.length?', mesure'+(ms.length>1?'s ':' ')+ms.slice(0,6).join(', '):''):'aucune erreur')+' · vitesse '+b;
