@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piano en famille</title>
-<meta name="claude:search" content="Carnet de piano pour débutants en famille. Un lecteur joue des mélodies connues : la partition avance, les notes tombent vers un grand clavier coloré qui s'allume, et un clavier complet de 88 touches montre où l'on joue. Un mode pas à pas attend la bonne touche. Un onglet Partitions propose treize partitions complètes à deux mains, en plein écran, pour jouer sur un vrai piano : la page écoute au micro, avance à la bonne note, marque les erreurs et garde les essais. Des onglets séparés rangent les leçons (clavier, gamme, rythme) et le vocabulaire de la musique.">
+<meta name="claude:search" content="Carnet de piano pour débutants en famille. Un lecteur joue des mélodies connues : la partition avance, les notes tombent vers un grand clavier coloré qui s'allume, et un clavier complet de 88 touches montre où l'on joue. Un mode pas à pas attend la bonne touche. Un onglet Partitions propose treize partitions complètes à deux mains, en plein écran, pour jouer sur un vrai piano : la page écoute au micro, avance à la bonne note, marque les erreurs et garde les essais. Un onglet Créer transforme un air joué sur le piano relié, fredonné au micro ou enregistré en partition à corriger, imprimer et jouer. Des onglets séparés rangent les leçons (clavier, gamme, rythme) et le vocabulaire de la musique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ button{font:inherit;cursor:pointer;color:inherit}
  <h1>Piano en famille</h1>
  <button class="btn" id="blB" hidden>Relier le piano</button>
  <nav class="tabs" id="tabs">
-  <a href="#jouer">Jouer</a><a href="#partitions">Partitions</a><a href="#lecon-1">Leçon 1</a><a href="#lecon-2">Leçon 2</a><a href="#lecon-3">Leçon 3</a><a href="#lecon-4">Leçon 4</a><a href="#lecon-6">Leçon 6</a><a href="#vocabulaire">Vocabulaire</a>
+  <a href="#jouer">Jouer</a><a href="#partitions">Partitions</a><a href="#creer">Créer</a><a href="#lecon-1">Leçon 1</a><a href="#lecon-2">Leçon 2</a><a href="#lecon-3">Leçon 3</a><a href="#lecon-4">Leçon 4</a><a href="#lecon-6">Leçon 6</a><a href="#vocabulaire">Vocabulaire</a>
  </nav>
 </div></div>
 
@@ -211,6 +211,49 @@ body:has(#pg.on){overflow:hidden}
   <span class="g"><button class="btn" id="rdZ" aria-label="Notes plus petites">A−</button><button class="btn" id="rdA" aria-label="Notes plus grandes">A+</button></span>
  </div></div>
 </section>
+<!-- ============ CRÉER ============ -->
+<style>
+#creer{padding:14px 0 40px}
+.crb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.crb .btn{color:#f4f2ec;min-height:44px}.crb .btn.pri{color:#0b2a21}.crb .btn.on{background:#5dcaa5;color:#0b2a21;border-color:#5dcaa5}.crb .btn.rec{background:#c0281c;border-color:#c0281c;color:#fff}.crb .btn:disabled{opacity:.4;cursor:default}
+.crb .btn:focus-visible,.crb select:focus-visible,.crb input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.crb select,.crb input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:4px 10px}
+#crT{flex:1 1 180px;font-weight:800}
+#crV{min-width:34px;text-align:center}
+#crM{min-height:1.5em;margin:0 0 8px;font-weight:700}
+#crP{background:#fbfaf6;color:#1b1b1b;border:1px solid var(--line);border-radius:12px;padding:6px;overflow-x:auto}#crP[hidden],#crE[hidden],#crO[hidden]{display:none}
+#crP svg{display:block;margin:0 auto}#crP .sel,#crP .sel *{fill:#b4530f!important}#crP .cur,#crP .cur *{fill:#0f8a68!important}#crP .abcjs-note{cursor:pointer}
+#crE{margin-top:8px}#crL{display:flex;flex-wrap:wrap;gap:8px}#crL .it{display:flex;gap:4px}
+@media print{body:has(#creer.on){background:#fff}body:has(#creer.on) .top,#creer .crb,#crM,#creer h2,#crL{display:none!important}#crP{border:0;padding:0}}
+</style>
+<section class="view" id="creer"><div class="wrap">
+ <div class="crb">
+  <button class="btn pri" id="crJ">Jouer un air</button>
+  <button class="btn pri" id="crC">Fredonner</button>
+  <button class="btn" id="crF">Fichier audio</button><input type="file" id="crFi" accept="audio/*,video/mp4" hidden>
+  <select id="crS" aria-label="Mesure"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select>
+  <button class="btn" id="crK" aria-pressed="false">Métronome</button>
+  <button class="btn" id="crMm" aria-label="Moins vite">−</button><b id="crV"></b><button class="btn" id="crMp" aria-label="Plus vite">+</button>
+ </div>
+ <p id="crM" role="status"></p>
+ <div class="crb" id="crO" hidden>
+  <input id="crT" aria-label="Titre" maxlength="60">
+  <button class="btn" id="crA">▶ Écouter</button>
+  <button class="btn pri" id="crG">M’entraîner</button>
+  <button class="btn" id="crH" aria-pressed="false">Main gauche</button>
+  <button class="btn" id="crD" aria-pressed="false" title="Sans dièse ni bémol à la clé, près du do 4">Facile (en do)</button>
+  <button class="btn" id="crB" title="Décale le premier temps">Décaler d’un temps</button>
+  <button class="btn" id="crI">Imprimer</button>
+ </div>
+ <div id="crP" hidden></div>
+ <div class="crb" id="crE" hidden>
+  <button class="btn" data-a="bas">Plus grave</button><button class="btn" data-a="haut">Plus aigu</button>
+  <button class="btn" data-a="court">Plus court</button><button class="btn" data-a="long">Plus long</button>
+  <button class="btn" data-a="plus">Ajouter une note</button><button class="btn" data-a="sup">Supprimer</button>
+  <button class="btn" id="crU">Annuler</button>
+ </div>
+ <h2 id="crLt" style="margin-top:26px" hidden>Mes créations</h2><div id="crL"></div>
+</div></section>
 
 <!-- ============ LEÇONS ============ -->
 <style>
@@ -842,6 +885,7 @@ function pianoMsg(st,m,v){const c=st&0xF0,on=c===0x90&&v>0;if(!on&&c!==0x80&&c!=
  if(document.hidden){blHeld.clear();return}
  /* même touche reçue deux fois d'un coup, sans relâchement : un seul appui */
  const now=performance.now(),dup=on&&now-(blHeld.get(m)??-1e9)<40;if(on)blHeld.set(m,now);else blHeld.delete(m);if(dup)return;
+ if(crRec){crNote(on,m,v);return}
  if(ear){if(on)earNote(m);return}
  if(KEY[m]&&!S&&document.getElementById('jouer').classList.contains('on')){quiet=true;try{sendKey(on?'pointerdown':'pointerup',m)}finally{quiet=false}}}
 const blOk=!!(window.top===window&&window.isSecureContext&&navigator.bluetooth);
@@ -861,16 +905,185 @@ blLab();if(blOk){$('blB').addEventListener('click',()=>{if(blOn){blOff=true;blDe
  /* après un rechargement : seulement si Chrome garde l'autorisation (getDevices), sinon il faut un appui */
  if(navigator.bluetooth.getDevices)navigator.bluetooth.getDevices().then(l=>{if(l[0]&&!blDev){blUse(l[0]);blTry(3)}}).catch(()=>{})}
 /* toujours la dernière version sur l'adresse GitHub : on lit version.txt sans cache ; jamais pendant qu'on joue ou que le piano est relié */
-const VER='20270101-1049';$('scV').textContent=`Version du ${VER.slice(6,8)}/${VER.slice(4,6)} à ${VER.slice(9,11)} h ${VER.slice(11)}`;
-if(window.top===window&&/\.github\.io$|^localhost$/.test(location.hostname)){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^\d{8}-\d{4}$/.test(t)||t<=VER||ear||sRaf||blOn||blBusy||new URLSearchParams(location.search).get('v')===t)return;location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{});
+const VER='20270101-1103';$('scV').textContent=`Version du ${VER.slice(6,8)}/${VER.slice(4,6)} à ${VER.slice(9,11)} h ${VER.slice(11)}`;
+if(window.top===window&&/\.github\.io$|^localhost$/.test(location.hostname)){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^\d{8}-\d{4}$/.test(t)||t<=VER||ear||sRaf||blOn||blBusy||crRec||new URLSearchParams(location.search).get('v')===t)return;location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{});
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
+const MEL=(()=>{/* moteur « mélodie ⇒ partition » : sans page ni réseau, utilisé par index.html et par transcrire.js
+   son ──notesDuSon──▶ notes {t,d,m} ──rythme──▶ suite {m,d} (d en doubles croches, m=null : silence) ──versAbc──▶ partition */
+const MES={'4/4':{bar:16,beat:4},'3/4':{bar:12,beat:4},'2/4':{bar:8,beat:4},'6/8':{bar:12,beat:6}};
+const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+
+/* ---- 1. hauteur : méthode YIN, une mesure toutes les 10 ms, puis chemin le plus probable (Viterbi) ---- */
+function versMono16k(x,sr){const k=sr/16000,n=Math.floor(x.length/k),y=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<b;j++)s+=x[j]||0;y[i]=s/(b-a)}return y}
+const REG={Y:.04,Q:.3,R:.07,SW:18,GAM:1.5,GL:.13,K:2.5,CAP:3};
+function hauteurs(x){const H=160,W=640,L=270,F=[],d=new Float32Array(L+2);
+ for(let o=0;o+W+L+2<x.length;o+=H){let e=0;for(let i=0;i<W;i++)e+=x[o+i]*x[o+i];const r=Math.sqrt(e/W);let p=0,q=1;
+  if(r>1e-4){let s=0;d[0]=1;for(let l=1;l<=L+1;l++){let v=0;for(let i=0;i<W;i+=2){const a=x[o+i]-x[o+i+l];v+=a*a}s+=v;d[l]=s?v*l/s:1}
+   let b=0,mi=1;for(let l=14;l<=L;l++)if(d[l]<mi)mi=d[l];const se=Math.max(mi+REG.Y,.05);for(let l=14;l<=L;l++)if(d[l]<se){while(l<L&&d[l+1]<d[l])l++;b=l;break}
+   if(!b){b=14;for(let l=15;l<=L;l++)if(d[l]<d[b])b=l}
+   const A=d[b-1],B=d[b],C=d[b+1],z=A+C-2*B;q=B;p=16000/(b+(z>0?(A-C)/2/z:0))}
+  F.push({r,q,p:p?69+12*Math.log2(p/440):0})}return F}
+function notesDuSon(x,sr,F){F=F||hauteurs(versMono16k(x,sr));const n=F.length;if(!n)return[];
+ const top=[...F].map(f=>f.r).sort((a,b)=>a-b)[Math.floor(n*.95)],son=F.map(f=>f.q<REG.Q&&f.r>REG.R*top);
+ /* justesse : décalage moyen de la voix par rapport au clavier */
+ let a=0,b=0;const st=F.map((f,i)=>son[i]&&i>0&&son[i-1]&&Math.abs(f.p-F[i-1].p)<.25);F.forEach((f,i)=>{if(st[i]){const w=2*Math.PI*f.p;a+=Math.cos(w);b+=Math.sin(w)}});const off=Math.atan2(b,a)/2/Math.PI;
+ const LO=33,N=60,SW=REG.SW;/* état N = silence */
+ /* chemin : gam[s] = surcoût des notes étrangères à la gamme de l'air */
+ const chemin=gam=>{const cost=new Float64Array(N+1),back=[];for(let i=0;i<n;i++){let bm=0;for(let s=1;s<=N;s++)if(cost[s]<cost[bm])bm=s;const mn=cost[bm]+SW,bk=new Int16Array(N+1);
+  for(let s=0;s<=N;s++){bk[s]=s;if(cost[s]>mn){cost[s]=mn;bk[s]=bm}cost[s]+=s===N?(son[i]?2:0):son[i]?Math.min(REG.CAP,(F[i].p-off-LO-s)**2*REG.K)+gam[s%12]:1.2}back.push(bk)}
+  let s=0;for(let k=1;k<=N;k++)if(cost[k]<cost[s])s=k;const P=new Int16Array(n);for(let i=n-1;i>=0;i--){P[i]=s;s=back[i][s]}return P};
+ const nul=Array(12).fill(0);let P=chemin(nul);
+ if(REG.GAM){const h=Array(12).fill(0);let tot=0;P.forEach(s=>{if(s<N){h[s%12]++;tot++}});let bk=0,bv=-1;const MJ=[0,2,4,5,7,9,11];for(let k=0;k<12;k++){const v=MJ.reduce((u,d)=>u+h[(k+d)%12],0);if(v>bv){bv=v;bk=k}}
+  const g=nul.map((_,s)=>MJ.includes((s-bk+12)%12)?0:REG.GAM*Math.max(0,Math.min(1,(bv/tot-.7)/.15)));P=chemin(g)}
+ /* attaques : changement de hauteur, ou son qui repart sur la même note */
+ const out=[];let c=null;const fin=i=>{if(c&&i-c.i>=7)out.push(c);if(c)c.j=i;c=null};
+ for(let i=0;i<n;i++){if(P[i]===N){fin(i);continue}
+  if(!c||c.s!==P[i]){fin(i);c={i,s:P[i]};continue}
+  if(i-c.i>=12&&i>6&&i<n-6){let lo=1e9,hi=0;for(let k=1;k<=6;k++)lo=Math.min(lo,F[i-k].r);for(let k=0;k<6;k++)hi=Math.max(hi,F[i+k].r);if(hi>1.7*lo&&hi>.2*top&&F[i].r>1.15*lo&&F[i].r>F[i-1].r){fin(i);c={i,s:P[i]}}}}
+ fin(n);
+ /* glissé d'une note à l'autre : rattaché à la note où il arrive */
+ const R=out.map(o=>({t:o.i/100,d:(o.j-o.i)/100,m:o.s+LO})),Z=[];R.forEach((o,i)=>{const s=R[i+1],p=Z[Z.length-1];
+  if(o.d<(s&&s.m===o.m?.16:REG.GL)&&s&&s.t-o.t-o.d<.03&&(s.m===o.m||(p&&(o.m-p.m)*(s.m-o.m)>=0))){s.d+=s.t-o.t;s.t=o.t;return}
+  if(o.d<REG.GL&&p&&o.t-p.t-p.d<.03&&Math.abs(o.m-p.m)<3&&(!s||s.t-o.t-o.d>=.03)){p.d=o.t+o.d-p.t;return}Z.push(o)});/* bruit isolé au début ou à la fin */while(Z.length>2&&Z[Z.length-1].d<.15&&Z[Z.length-1].t-Z[Z.length-2].t-Z[Z.length-2].d>.25)Z.pop();while(Z.length>2&&Z[0].d<.15&&Z[1].t-Z[0].t-Z[0].d>.25)Z.shift();return Z}
+
+/* ---- 2. rythme : recherche en faisceau ; le tempo peut dériver, comme chez quelqu'un qui chante ---- */
+function rythme(no,{mes='4/4',bpm=0,t0=null,fin=false}={}){if(!no.length)return{seq:[],bpm:bpm||90};const{beat,bar}=MES[mes],six=beat===6;
+ const Q=six?[[2,.25],[4,.25],[6,0],[8,1.2],[10,1],[12,.2],[18,.5],[24,.6]]:[[2,.3],[4,0],[6,.6],[8,.25],[10,2.2],[12,.5],[16,.6],[20,1.5],[24,1.2],[32,1.2]];if(fin)Q.push([1,1],[3,1]);
+ const io=[];for(let i=1;i<no.length;i++)io.push(no[i].t-no[i-1].t);
+ const B=[];/* T = durée d'une double croche */
+ if(bpm)B.push({T:60/bpm/beat,c:0,p:0,q:[]});else for(let b=50;b<=(six?110:150);b*=1.04)B.push({T:60/b/beat,c:6*Math.log2(b/(six?70:96))**2,p:0,q:[]});
+ if(t0!=null){const g=(no[0].t-t0)/B[0].T;B.length=0;for(const p of[0,1].map(k=>2*(Math.floor(g/2)+k)))if(p>=0)B.push({T:60/bpm/beat,c:(p-g)**2/3,p,p0:p,q:[]});if(!B.length)B.push({T:60/bpm/beat,c:0,p:0,p0:0,q:[]})}
+ let bm=B;io.forEach((x,i)=>{const nx=[];for(const h of bm.map(h=>({T0:h.T,...h})))for(const[q,k]of Q){const r=Math.log(x/(q*h.T));if(Math.abs(r)>.75)continue;const p=h.p+q;
+   let c=h.c+r*r/.03+k+Math.log(h.T/h.T0)**2*4;if(h.p%beat&&!six&&(h.p%4)+q>4&&q>2)c+=.8;if(six&&h.p%6&&(h.p%6)+q>6)c+=1;if(p%beat===0)c-=.15;
+   if(t0!=null)c+=((no[i+1].t-t0)/(60/bpm/beat)-p)**2/6;
+   nx.push({T:t0!=null?h.T:h.T*Math.exp(Math.max(-.3,Math.min(.3,r))*(bpm?.1:.15)),c,p,T0:h.T0,p0:h.p0,q:[...h.q,q]})}
+  if(!nx.length){/* longue hésitation : on la compte comme deux temps */for(const h of bm)nx.push({...h,c:h.c+4,p:h.p+2*beat,q:[...h.q,2*beat]})}
+  nx.sort((a,b)=>a.c-b.c);const vu=new Set();bm=nx.filter(h=>{const k=h.p+'/'+Math.round(Math.log(h.T)*40);if(vu.has(k))return false;vu.add(k);return true}).slice(0,150)});
+ const h=bm[0],seq=[];h.q.forEach((q,i)=>{const s=no[i].d/h.T,tr=q-s;/* vrai silence : au moins un temps sans son, net */
+   const u=Math.max(2,Math.ceil(s/beat-.15)*beat);if(tr>=beat*.9&&q-u>=beat)seq.push({m:no[i].m,d:u},{m:null,d:q-u});else seq.push({m:no[i].m,d:q})});
+ const dl=no[no.length-1],pos=(h.p0||0)+h.p;
+ /* place de la première note dans la mesure */
+ let p0=h.p0!=null?h.p0%bar:0;if(h.p0==null){let best=-1e9;for(let o=0;o<bar;o+=beat){let p=o,v=o?-2.2:0;seq.forEach((e,i)=>{if(e.m!=null&&p%bar===0)v+=Math.min(e.d,8)/beat*.5;if(p%bar+e.d>bar)v-=1;p+=e.d});if(p%bar===0)v+=1.5;if(v>best+1e-9){best=v;p0=o}}}
+ const left=bar-(p0+h.p)%bar,dd=Math.max(beat,Math.round(dl.d/h.T/beat)*beat);seq.push({m:dl.m,d:Math.min(left,dd+(left-dd<beat?left-dd:0))||beat});
+ if(p0)seq.unshift({m:null,d:p0});
+ const T=h.q.length?io.reduce((a,b)=>a+b,0)/h.q.reduce((a,b)=>a+b,0):h.T;return{seq,bpm:bpm||Math.round(60/T/beat)}}
+
+/* ---- 3. tonalité, transposition facile, accords ---- */
+const MA=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MI=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+function tonalite(seq){const h=Array(12).fill(0),s=seq.filter(e=>e.m!=null);s.forEach(e=>h[e.m%12]+=Math.min(e.d,8));if(!s.length)return{k:0,min:false};const tot=h.reduce((a,v)=>a+v,0),hors=(k,min)=>h.reduce((a,v,i)=>a+((min?[0,2,3,5,7,8,10,11]:[0,2,4,5,7,9,11]).includes((i-k+12)%12)?0:v),0)/tot;h[s[s.length-1].m%12]+=4;
+ const co=(P,k)=>{const a=h.map((v,i)=>[v,P[(i-k+12)%12]]),x=a.reduce((s,v)=>s+v[0],0)/12,y=a.reduce((s,v)=>s+v[1],0)/12;let n=0,d=0,e=0;a.forEach(([u,v])=>{n+=(u-x)*(v-y);d+=(u-x)**2;e+=(v-y)**2});return n/Math.sqrt(d*e||1)};
+ let b={c:-9};for(let k=0;k<12;k++){const fs=s[s.length-1].m%12===k?.1:0;for(const min of[false,true]){const c=co(min?MI:MA,k)+fs-(min?.08:0)-3*hors(k,min);if(c>b.c)b={c,k,min}}}return b}
+/* en do majeur ou la mineur, près du do central */
+function facile(seq){const t=tonalite(seq),base=((t.min?9:0)-t.k+12)%12,s=seq.filter(e=>e.m!=null).map(e=>e.m).sort((a,b)=>a-b);if(!s.length)return seq;/* une note isolée, sans doute mal lue, ne décide pas de l'octave */const z=Math.ceil(s.length*.06)-(s.length<9?1:0),lo=s[z],hi=s[s.length-1-z];let b=0,v=1e9;
+ for(let o=-4;o<=4;o++){const d=base+12*o,c=Math.max(0,60-lo-d)*(60-lo-d>5?3:1)+Math.max(0,hi+d-72)*1.2+Math.abs((lo+hi)/2+d-66)*.3;if(c<v){v=c;b=d}}return seq.map(e=>({...e,m:e.m==null?null:e.m+b}))}
+const mesures=(seq,bar)=>{const R=[[]];let p=0;seq.forEach((e,i)=>{let d=e.d;while(d>0){const x=Math.min(d,bar-p);R[R.length-1].push({m:e.m,d:x,p,i,lie:d>x&&e.m!=null});d-=x;p+=x;if(p===bar){p=0;R.push([])}}});if(!R[R.length-1].length)R.pop();else if(p)R[R.length-1].push({m:null,d:bar-p,p,i:-1});return R};
+function accords(seq,mes){const{bar,beat}=MES[mes],t=tonalite(seq),K=t.min?[[0,[0,3,7]],[5,[5,8,0]],[7,[7,11,2,10]]]:[[0,[0,4,7]],[5,[5,9,0]],[7,[7,11,2,5]]],M=mesures(seq,bar),prem=M.findIndex(b=>b.some(e=>e.m!=null&&e.p===0));
+ return M.map((b,i)=>{if(i<prem||!b.some(e=>e.m!=null))return null;let r=0,v=-1e9;K.forEach(([x,c],j)=>{let s=j?0:.6;b.forEach(e=>{if(e.m!=null){const w=Math.min(e.d,2*beat)/beat*(e.p===0?1.6:e.p%beat?.6:1),k=c.indexOf((e.m-t.k+12)%12);s+=k<0?-w:k<3?w:w*.3}});if(i===M.length-1&&j===0)s+=3;if(s>v){v=s;r=x}});return(t.k+r)%12})}
+
+/* ---- 4. doigtés main droite : le moins de déplacements possible ---- */
+const BL={0:0,2:1,4:2,5:3,7:4,9:5,11:6},rang=m=>{const o=Math.floor(m/12)*7,k=m%12;return BL[k]!=null?o+BL[k]:o+BL[k-1]+.5};
+function doigts(ms){let D=[1,2,3,4,5].map(f=>({c:BL[ms[0]%12]==null&&f===1?2:f===1||f===5?.0:.3,h:[f]}));const lo=Math.min(...ms.slice(0,8)),r0=rang(ms[0])-rang(lo)+1;D.forEach((x,i)=>x.c+=Math.abs(i+1-Math.min(5,r0))*.8);
+ for(let i=1;i<ms.length;i++){const a=rang(ms[i-1]),b=rang(ms[i]),d=b-a;D=[1,2,3,4,5].map(f=>{let best=null;D.forEach((x,j)=>{const g=j+1,e=Math.abs(d-(f-g));let c=d===0?(f===g?0:4.5):e*1.1+(e>.6?1.2:0);/* le pouce s'écarte volontiers d'une touche */if((f===1||g===1)&&f!==g&&d*(f-g)>0&&Math.abs(d)>Math.abs(f-g)&&e<1.6)c=.7;if(d>0&&f===1&&g>1&&g<5&&d<=2)c=1.6;if(d<0&&g===1&&f>1&&f<5&&d>=-2)c=1.6;if(d*(f-g)<0&&!(f===1&&d>0)&&!(g===1&&d<0))c+=5;if(d&&f===g)c+=1.5;if(f===1&&BL[ms[i]%12]==null)c+=1.5;const t=x.c+c;if(!best||t<best.c)best={c:t,h:[...x.h,f]}});return best})}
+ return D.sort((a,b)=>a.c-b.c)[0].h}
+
+/* ---- 5. écriture ABC ---- */
+const KN=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],KM=['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+const SIG={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Am:0,Em:1,Bm:2,'F#m':3,'C#m':4,'G#m':5,Dm:-1,Gm:-2,Cm:-3,Fm:-4,Bbm:-5,Ebm:-6};
+function ecrire(m,k,st){const n=SIG[k],arm={};(n>0?'FCGDAEB'.slice(0,n):'BEADGCF'.slice(0,-n)).split('').forEach(l=>arm[l]=Math.sign(n));
+ const pc=m%12,D={C:0,D:2,E:4,F:5,G:7,A:9,B:11},cand=[];for(const l in D)for(const a of[-1,0,1])if((D[l]+a+12)%12===pc)cand.push([l,a]);
+ const cost=([l,a])=>(a===(arm[l]||0)?0:a===0?1:a===(n<0?-1:1)?2:3);const[l,a]=cand.sort((x,y)=>cost(x)-cost(y))[0],o=Math.floor((m-a)/12)-5,c=l+o,cur=st[c]??(arm[l]||0);let s='';if(cur!==a){s=a>0?'^':a<0?'_':'=';st[c]=a}
+ return s+(o<=0?l+','.repeat(-o):l.toLowerCase()+"'".repeat(o-1))}
+/* une durée non écrivable d'un coup est coupée en notes liées */
+const coupe=(d,p,beat)=>{const R=[],ok=beat===6?[12,6,4,2,1,3]:[16,12,8,6,4,3,2,1];while(d>0){let x;const r=beat-p%beat;if(r<beat&&d>r&&!(p%beat===2&&d===4&&beat===4))x=ok.find(v=>v<=r);else x=[...ok].sort((a,b)=>b-a).find(v=>v<=d);R.push(x);d-=x;p+=x}return R};
+const dur=d=>{const g=d/4;return g===1?'':Number.isInteger(g)?''+g:d%2===0?(d/2)+'/2':d+'/4'};
+/* rend le texte ABC, la place de chaque note dans ce texte (pour la toucher et la corriger),
+   et p : le même morceau au format de la liste SC, pour le lecteur de l'onglet Partitions */
+function versAbc(seq,{mes='4/4',titre='Ma mélodie',gauche=false,bpm=90,par=4}={}){const{bar,beat}=MES[mes],t=tonalite(seq),k=(t.min?KM:KN)[t.k],M=mesures(seq,bar),son=seq.map((e,i)=>e.m!=null?i:-1).filter(i=>i>=0),D=son.length?doigts(son.map(i=>seq[i].m)):[],F={},G={},fr=[],fl=[],vu=new Set();
+ son.forEach((i,j)=>{G[i]=D[j];const h=rang(seq[i].m)-D[j];if(!j||Math.abs(h-(rang(seq[son[j-1]].m)-D[j-1]))>.6)F[i]=D[j]});
+ const R=M.map(b=>{const st={};let s='';b.forEach(e=>{let p=e.p;coupe(e.d,p,beat).forEach((x,j,a)=>{if(p%beat===0&&s)s+=' ';if(e.m!=null){fr.push(G[e.i]);if(F[e.i]&&!vu.has(e.i))s+=`!${F[e.i]}!`;vu.add(e.i)}
+   s+=`\u0001${e.i}\u0002`+(e.m==null?'z'+dur(x):ecrire(e.m,k,st)+dur(x)+(j<a.length-1||e.lie?'-':''));p+=x})});return s});
+ const L=(gauche?accords(seq,mes):M.map(()=>null)).map(r=>{const n=bar/4,w=n===1?'':n;if(r==null)return'z'+w;let m=48+r;if(m>55)m-=12;const f=t.min?{45:5,50:2,52:1}[m]:t.k?0:{48:5,53:2,55:1}[m];if(f)fl.push(f);return(f?`!${f}!`:'')+ecrire(m,k,{})+w});
+ let a=`X:1\nT:${titre.replace(/[\n\\%]/g,' ')}\nM:${mes}\nL:1/4\nQ:${beat===6?'3/8':'1/4'}=${bpm}\n${gauche?'%%score {R L}\n':''}V:R clef=treble\n${gauche?'V:L clef=bass\n':''}K:${k}\n`;
+ for(let i=0;i<M.length;i+=par){const f=i+par>=M.length?'|]':'|';a+=`[V:R]${R.slice(i,i+par).join(' | ')} ${f}\n`;if(gauche)a+=`[V:L]${L.slice(i,i+par).join(' | ')} ${f}\n`}
+ const re=/\u0001(-?\d+)\u0002/g,pos=[];let abc='',q=0,x;while(x=re.exec(a)){abc+=a.slice(q,x.index);pos.push([abc.length,+x[1]]);q=re.lastIndex}abc+=a.slice(q);
+ return{abc,pos,k,p:{t:titre,m:mes,...(beat===6?{b:'3/8'}:{}),bpm,k,n:M.length,rh:R.join('|').replace(re,''),lh:L.join('|'),fr:fr.join(' '),fl:fl.join(' ')}}}
+return{notesDuSon,rythme,facile,accords,versAbc,MES}})();
+/* ---------- onglet Créer : un air joué (Bluetooth), fredonné (micro) ou enregistré (fichier) devient une partition ----------
+   Le calcul est dans moteur.js (objet MEL). Tout reste sur l'appareil : localStorage « creations ». */
+let crRec=null,crAll=[],crX=null,crSel=-1,crUndo=[],crBpm=84,crMet=false,crTm=[],crPos=[],crVis=null,crPlay=0;
+try{const v=JSON.parse(localStorage.getItem('creations')||'[]');if(Array.isArray(v))crAll=v.filter(c=>c&&c.id&&Array.isArray(c.seq)&&MEL.MES[c.mes])}catch(e){}
+const crMsg=t=>{$('crM').textContent=t||''},crSave=()=>{try{localStorage.setItem('creations',JSON.stringify(crAll))}catch(e){crMsg('Enregistrement impossible sur cet appareil.')}};
+const crOpt=()=>({mes:crX.mes,titre:crX.t,gauche:crX.g,bpm:crX.bpm});
+/* la création ouverte est aussi lisible par le lecteur de l'onglet Partitions, sous l'identifiant « creation » */
+function crSC(){const i=SC.findIndex(p=>p.id==='creation');if(i>=0)SC.splice(i,1);if(!crX||!crX.seq.some(e=>e.m!=null))return;SC.push({...MEL.versAbc(crX.seq,crOpt()).p,id:'creation',by:'Ma création',lv:9})}
+function crDraw(){crStopA();crSC();const has=!!crX;$('crO').hidden=$('crP').hidden=!has;$('crE').hidden=!has||crSel<0;$('crV').textContent=crX?crX.bpm:crBpm;if(crX)$('crS').value=crX.mes;
+ $('crK').classList.toggle('on',crMet);$('crK').setAttribute('aria-pressed',crMet);
+ if(has){if(document.activeElement!==$('crT'))$('crT').value=crX.t;for(const[b,v]of[['crH',crX.g],['crD',crX.dec!=null]]){$(b).classList.toggle('on',v);$(b).setAttribute('aria-pressed',v)}$('crU').disabled=!crUndo.length;
+  loadAbc().then(A=>{if(!crX)return;const W=$('crP').clientWidth-14;if(W<50)return;const sc=W<600?.85:1.1,r=MEL.versAbc(crX.seq,{...crOpt(),par:Math.max(1,Math.min(4,Math.floor(W/sc/150)))});crPos=r.pos;
+   crVis=A.renderAbc('crP',r.abc,{staffwidth:W/sc-20,scale:sc,add_classes:true,paddingleft:4,paddingright:4,clickListener:e=>{const q=crPos.find(p=>p[0]>=e.startChar&&p[0]<e.endChar);if(q&&q[1]>=0){crSel=q[1];$('crE').hidden=false;crMark()}}})[0];$('crP').style.cssText='';crMark()},()=>crMsg('La partition n’a pas pu se charger. Vérifie la connexion.'))}
+ crList()}
+const crEls=i=>{const r=[];if(crVis)crVis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(s=>s.voices.forEach(v=>v.forEach(e=>{if(e.el_type==='note'&&e.abselem&&crPos.some(p=>p[1]===i&&p[0]>=e.startChar&&p[0]<e.endChar))r.push(...(e.abselem.elemset||[]).filter(Boolean))}))));return r};
+function crMark(c='sel',i=crSel){$('crP').querySelectorAll('.'+c).forEach(e=>e.classList.remove(c));if(i>=0)crEls(i).forEach(e=>e.classList.add(c))}
+function crList(){$('crLt').hidden=!crAll.length;const L=$('crL');L.textContent='';[...crAll].reverse().forEach(c=>{const d=document.createElement('div');d.className='it crb';const b=document.createElement('button'),x=document.createElement('button');b.className='btn'+(c===crX?' on':'');b.textContent=c.t;b.onclick=()=>{if(crRec)return;crX=c;crSel=-1;crUndo=[];crMsg('');crDraw()};x.className='btn';x.textContent='✕';x.setAttribute('aria-label','Supprimer '+c.t);x.onclick=()=>{if(x.textContent==='✕'){x.textContent='Supprimer ?';setTimeout(()=>{if(x.isConnected)x.textContent='✕'},3000);return}crAll=crAll.filter(o=>o!==c);if(crX===c){crX=null;crSel=-1}crSave();crDraw()};d.append(b,x);L.append(d)})}
+/* notes reçues ⇒ nouvelle création */
+function crNew(no,o){if(no.length<2){crMsg(o.src==='piano'?'Je n’ai reçu aucun air. Joue au moins deux notes.':'Je n’ai pas reconnu d’air. Rapproche-toi du micro et chante « ta ta ta », une note à la fois.');return}
+ const r=MEL.rythme(no,o),n=crAll.reduce((a,c)=>Math.max(a,c.id),0)+1;crX={id:n,t:'Ma mélodie '+n,no,o,seq:r.seq,bpm:Math.max(30,Math.min(200,r.bpm)),mes:o.mes,g:false,dec:null,ed:false};if(o.src!=='piano')crEasy();
+ crAll.push(crX);crSel=-1;crUndo=[];crSave();crDraw();crMsg(no.length+' notes. Écoute, puis touche une note à corriger.')}
+function crEasy(){if(crX.dec!=null){const d=crX.dec;crX.seq=crX.seq.map(e=>({...e,m:e.m==null?null:e.m-d}));crX.dec=null;return}const a=crX.seq.find(e=>e.m!=null),b=MEL.facile(crX.seq);if(!a)return;crX.dec=b[crX.seq.indexOf(a)].m-a.m;crX.seq=b}
+/* ---- métronome : une mesure pour rien, puis, au piano, il continue ; au micro il se tait pour ne pas être enregistré ---- */
+const crClear=()=>{crTm.forEach(clearTimeout);crTm=[]};
+function crCount(mes,suite,go){const{bar,beat}=MEL.MES[mes],n=bar/beat,T=60/crBpm,c=ac(),a0=c.currentTime+.15,p0=performance.now()/1000+.15+(c.outputLatency||0);let k=0;const me=crRec;
+ const f=()=>{if(crRec!==me)return;while(a0+k*T<c.currentTime+.3){if(k<n||suite)click(a0+k*T,k%n===0);if(k<n){const q=k;crTm.push(setTimeout(()=>{if(crRec===me)crMsg('Prépare-toi : '+(q+1))},(a0+k*T-c.currentTime)*1000))}k++}crTm.push(setTimeout(f,100))};f();crTm.push(setTimeout(()=>{if(crRec===me)go()},(.15+n*T)*1000-(suite?250:0)));return p0+n*T}
+/* ---- source 1 : le piano relié ---- */
+function crNote(on,m,v){const r=crRec;if(!r||!r.piano||!r.on)return;const t=performance.now()/1000,l=r.no[r.no.length-1];
+ if(on){if(l&&t-l.t<.05){if(m>l.m)l.m=m;return}if(l&&l.d==null)l.d=t-l.t;r.no.push({t,m,d:null});crMsg(r.no.length+(r.no.length>1?' notes':' note')+' · '+nameOf(m))}else if(l&&l.m===m&&l.d==null)l.d=t-l.t}
+async function crPiano(){if(crRec){crStop();return}crStopA();if(!blOk){crMsg('Pour relier le piano, ouvre cette page dans Chrome, à son adresse github.io. Sinon, utilise « Fredonner ».');return}if(!blOn){crMsg('Je relie le piano…');if(!await blLink()){crMsg('Le piano n’est pas relié. Allume-le, puis réessaie.');return}if(crRec)return}
+ const mes=$('crS').value;crRec={piano:true,no:[],mes,on:!crMet};crUi();if(crMet)crRec.t0=crCount(mes,true,()=>{crRec.on=true;crMsg('Joue maintenant, une note à la fois.')});else crMsg('Joue ton air, une note à la fois.')}
+/* ---- source 2 : le micro ---- */
+async function crMic(){if(crRec){crStop();return}crStopA();const mes=$('crS').value;let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){crMsg('Le micro n’est pas autorisé. Autorise-le dans Chrome (cadenas près de l’adresse), puis réessaie.');return}
+ if(crRec){s.getTracks().forEach(t=>t.stop());return}const me=crRec={s,mes,bits:[]};crUi();const go=()=>{const r=me.r=new MediaRecorder(s);r.ondataavailable=e=>me.bits.push(e.data);r.onstop=()=>{s.getTracks().forEach(t=>t.stop());crSound(new Blob(me.bits,{type:r.mimeType}),{mes,src:'micro',bpm:me.met?crBpm:0})};r.start();crMsg('Chante « ta ta ta », une note à la fois.');crTm.push(setTimeout(()=>{if(crRec===me)crStop()},60000))};
+ if(crMet){me.met=true;crCount(mes,false,go)}else go()}
+async function crSound(b,o){crMsg('J’écris la partition…');await new Promise(r=>setTimeout(r,60));let a;try{a=await ac().decodeAudioData(await b.arrayBuffer())}catch(e){crMsg('Je ne peux pas lire ce son. Essaie un fichier MP3, WAV ou M4A.');return}
+ const x=a.getChannelData(0),n=Math.min(x.length,a.sampleRate*90);crNew(MEL.notesDuSon(x.subarray(0,n),a.sampleRate),o)}
+function crStop(){const r=crRec;if(!r)return;crRec=null;crClear();silence();crUi();if(r.piano){const t=performance.now()/1000;r.no.forEach(n=>{if(n.d==null)n.d=Math.min(t-n.t,2)});const o={mes:r.mes,src:'piano'};if(r.t0!=null&&r.no.length){const{bar,beat}=MEL.MES[r.mes],T=60/crBpm;o.bpm=crBpm;o.t0=r.t0;if(r.no[0].t<r.t0-T/4)o.t0-=bar/beat*T}crNew(r.no,o)}else if(r.r&&r.r.state!=='inactive')r.r.stop();else{r.s.getTracks().forEach(t=>t.stop());crMsg('')}}
+function crUi(){const p=!!(crRec&&crRec.piano),m=!!(crRec&&!crRec.piano);$('crJ').textContent=p?'■ Terminer':'Jouer un air';$('crC').textContent=m?'■ Terminer':'Fredonner';$('crJ').classList.toggle('rec',p);$('crC').classList.toggle('rec',m);$('crJ').disabled=m;$('crC').disabled=p;['crF','crS','crK','crMm','crMp','crA','crG'].forEach(i=>$(i).disabled=!!crRec)}
+/* ---- écouter ---- */
+function crStopA(){if(crPlay){crPlay=0;crClear();silence();$('crA').textContent='▶ Écouter';crMark('cur',-1)}}
+function crHear(){if(crPlay){crStopA();return}if(!crX)return;const{bar,beat}=MEL.MES[crX.mes],u=60/crX.bpm/beat,c=ac(),t0=c.currentTime+.15,me=crPlay=Date.now();let p=0;$('crA').textContent='■ Arrêter';
+ crX.seq.forEach((e,i)=>{if(e.m!=null){tone(e.m,t0+p*u,e.d*u*.95);crTm.push(setTimeout(()=>{if(crPlay===me)crMark('cur',i)},(.15+p*u)*1000))}p+=e.d});
+ if(crX.g)MEL.accords(crX.seq,crX.mes).forEach((r,i)=>{if(r!=null)tone(48+r>55?36+r:48+r,t0+i*bar*u,bar*u*.95,.35)});crTm.push(setTimeout(()=>{if(crPlay===me)crStopA()},(.3+p*u)*1000))}
+/* ---- corriger ---- */
+const crKeep=()=>{crUndo.push(JSON.stringify(crX));if(crUndo.length>50)crUndo.shift()},crDone=()=>{crSave();crDraw()};
+const crDur=[1,2,3,4,6,8,10,12,16,20,24,32];
+function crEdit(a){const e=crX&&crX.seq[crSel];if(!e)return;crKeep();crX.ed=true;
+ if(a==='bas'||a==='haut'){if(e.m==null)e.m=(crX.seq.slice(0,crSel).reverse().find(x=>x.m!=null)||crX.seq.find(x=>x.m!=null)||{m:60}).m;else e.m=Math.max(36,Math.min(96,e.m+(a==='haut'?1:-1)));tone(e.m,ac().currentTime+.01,.4)}
+ if(a==='court')e.d=crDur.filter(d=>d<e.d).pop()||e.d;if(a==='long')e.d=crDur.find(d=>d>e.d)||e.d;
+ if(a==='plus'){crX.seq.splice(crSel+1,0,{m:e.m==null?60:e.m,d:MEL.MES[crX.mes].beat});crSel++}
+ if(a==='sup'){crX.seq.splice(crSel,1);if(!crX.seq.length)crX.seq=[{m:null,d:4}];crSel=Math.min(crSel,crX.seq.length-1)}crDone();crMsg('')}
+$('crE').addEventListener('click',e=>{const a=e.target.dataset.a;if(a)crEdit(a)});
+$('crU').addEventListener('click',()=>{if(!crUndo.length)return;const i=crAll.indexOf(crX);crX=JSON.parse(crUndo.pop());crAll[i]=crX;crSel=Math.min(crSel,crX.seq.length-1);crDone()});
+$('crJ').addEventListener('click',crPiano);$('crC').addEventListener('click',crMic);$('crA').addEventListener('click',crHear);
+$('crF').addEventListener('click',()=>$('crFi').click());$('crFi').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){crStopA();crSound(f,{mes:$('crS').value,src:'fichier'})}});
+$('crK').addEventListener('click',()=>{crMet=!crMet;crDraw()});
+const crTempo=d=>{if(crX){crX.bpm=Math.max(30,Math.min(200,crX.bpm+d));crBpm=crX.bpm;crSave()}else crBpm=Math.max(30,Math.min(200,crBpm+d));crDraw()};$('crMm').addEventListener('click',()=>crTempo(-4));$('crMp').addEventListener('click',()=>crTempo(4));
+/* autre mesure : on relit le rythme si rien n'a été corrigé à la main, sinon on ne déplace que les barres */
+$('crS').addEventListener('change',()=>{if(!crX)return;crKeep();crX.mes=$('crS').value;if(!crX.ed){const r=MEL.rythme(crX.no,{...crX.o,mes:crX.mes});crX.seq=r.seq;if(!crX.o.bpm)crX.bpm=Math.max(30,Math.min(200,r.bpm));if(crX.dec!=null){crX.dec=null;crEasy()}}crSel=-1;crDone()});
+$('crH').addEventListener('click',()=>{crKeep();crX.g=!crX.g;crDone()});$('crD').addEventListener('click',()=>{crKeep();crEasy();crDone()});
+$('crB').addEventListener('click',()=>{crKeep();const{bar,beat}=MEL.MES[crX.mes],s=crX.seq,r=s[0].m==null?s[0].d:0,n=(r+beat)%bar;if(r)s.shift();if(n)s.unshift({m:null,d:n});crX.ed=true;crSel=-1;crDone()});
+$('crT').addEventListener('input',()=>{crX.t=$('crT').value.trim()||'Sans titre';crSave();crList()});$('crT').addEventListener('change',crDraw);
+$('crI').addEventListener('click',()=>{crMark('sel',-1);window.print()});
+$('crG').addEventListener('click',()=>{crSC();location.hash='partition-creation-'+(crX.g?'deux':'droite')});
+/* quitter l'onglet arrête tout */
+function crRoute(on){if(!on){if(crRec){const r=crRec;crRec=null;crClear();silence();crUi();if(r.r&&r.r.state!=='inactive'){r.r.onstop=null;r.r.stop()}if(r.s)r.s.getTracks().forEach(t=>t.stop());crMsg('')}crStopA()}else crDraw()}
+if(crAll.length)crX=crAll[crAll.length-1];crSC();$('crV').textContent=crBpm;
+let crW=0;addEventListener('resize',()=>{if(innerWidth!==crW){crW=innerWidth;if($('creer').classList.contains('on')&&crX)crDraw()}});
 
 /* ---------- tabs ---------- */
-const VIEWS=['jouer','partitions','lecon-1','lecon-2','lecon-3','lecon-4','lecon-6','vocabulaire'];
+const VIEWS=['jouer','partitions','creer','lecon-1','lecon-2','lecon-3','lecon-4','lecon-6','vocabulaire'];
 function route(){const h=location.hash.slice(1),sx=h.match(/^partition-([a-z]+)(?:-(droite|gauche|deux))?$/),sc=sx&&SC.find(p=>p.id===sx[1]);const v=sc?'partitions':VIEWS.includes(h)?h:'jouer';if(v!=='jouer'){stopAll();if(page)setPage(false)}
  VIEWS.forEach(id=>document.getElementById(id).classList.toggle('on',id===v));
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
- openScore(v==='partitions'?sc||null:null,v==='partitions',sx&&sx[2]?SFX.indexOf(sx[2]):-1);
+ crRoute(v==='creer');openScore(v==='partitions'?sc||null:null,v==='partitions',sx&&sx[2]?SFX.indexOf(sx[2]):-1);
  if(v==='jouer')requestAnimationFrame(()=>{sizeRoll();drawRoll(-1)});window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 paintTints();choose('lune');route();
